@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dados para Decisões Claras | Karatê Santarém</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
@@ -35,6 +37,25 @@
         .benefit-card:hover {
             border-color: #005A9C;
             box-shadow: 0 4px 14px 0 rgba(0, 90, 156, 0.1);
+        }
+        .tab-button {
+            transition: all 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        .tab-button.active {
+            border-bottom-color: #005A9C;
+            color: #005A9C;
+            font-weight: 600;
+        }
+        .chart-container {
+            position: relative;
+            height: 250px;
+            width: 100%;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 300px;
+            }
         }
     </style>
 </head>
@@ -80,7 +101,7 @@
         <section id="solucao" class="bg-gray-50 py-16 sm:py-24">
             <div class="container mx-auto px-6 text-center">
                 <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-4">A solução: seus dados trabalhando para você.</h2>
-                <p class="text-lg text-gray-600 max-w-3xl mx-auto mb-12">Imagine ter um <span class="font-bold accent-color">painel de controle para o seu negócio</span>, assim como o painel de um carro. Ele não mostra todos os detalhes do motor, apenas o essencial: velocidade, combustível, temperatura. É exatamente isso que faremos com seus dados.</p>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto mb-12">Imagine ter um <span class="font-bold accent-color">painel de controle para o seu negócio</span>. Ele não mostra todos os detalhes do motor, apenas o essencial: velocidade, combustível, temperatura. É exatamente isso que faremos com seus dados.</p>
                 
                 <div class="max-w-4xl mx-auto p-8 bg-white rounded-xl shadow-lg">
                      <h3 class="text-xl font-bold text-gray-800 mb-6">Nosso processo é simples e transparente:</h3>
@@ -138,33 +159,64 @@
         <!-- Final Product Mockup -->
         <section id="produto" class="bg-gray-50 py-16 sm:py-24">
             <div class="container mx-auto px-6 text-center">
-                 <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-4">Sua nova realidade: um painel de controle simples e poderoso.</h2>
-                 <p class="text-lg text-gray-600 max-w-3xl mx-auto mb-12">Todas as respostas que você precisa, atualizadas automaticamente, em um único lugar e acessíveis até mesmo pelo celular.</p>
-                 <div class="max-w-3xl mx-auto p-4 sm:p-6 bg-white rounded-xl shadow-2xl border border-gray-200">
-                     <div class="border-b pb-2 mb-4">
-                        <p class="text-left text-lg font-semibold text-gray-700">Painel de Controle - Karatê Santarém</p>
-                     </div>
-                     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                         <div class="bg-blue-50 p-4 rounded-lg">
-                             <p class="text-sm text-blue-800">Novos Alunos (Mês)</p>
-                             <p class="text-2xl font-bold text-blue-900">12</p>
-                         </div>
-                         <div class="bg-green-50 p-4 rounded-lg">
-                             <p class="text-sm text-green-800">Taxa de Retenção</p>
-                             <p class="text-2xl font-bold text-green-900">97%</p>
-                         </div>
-                         <div class="bg-yellow-50 p-4 rounded-lg">
-                             <p class="text-sm text-yellow-800">Custo por Lead</p>
-                             <p class="text-2xl font-bold text-yellow-900">R$ 14,71</p>
-                         </div>
-                         <div class="bg-red-50 p-4 rounded-lg">
-                             <p class="text-sm text-red-800">CAC</p>
-                             <p class="text-2xl font-bold text-red-900">R$ 125,00</p>
-                         </div>
-                     </div>
-                     <div class="mt-4 h-32 bg-gray-100 rounded-lg flex items-center justify-center">
-                         <p class="text-gray-400">Gráfico de desempenho mensal</p>
-                     </div>
+                 <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-4">Veja o que seus dados podem se tornar.</h2>
+                 <p class="text-lg text-gray-600 max-w-3xl mx-auto mb-12">Explore exemplos de painéis que transformam números confusos em respostas claras. Tudo atualizado em tempo real e acessível de qualquer lugar.</p>
+                 
+                 <div class="max-w-5xl mx-auto bg-white rounded-xl shadow-2xl border border-gray-200 p-4 sm:p-8">
+                    <!-- Tabs -->
+                    <div class="border-b border-gray-200 mb-6">
+                        <nav class="-mb-px flex justify-center space-x-4 sm:space-x-8" aria-label="Tabs">
+                            <button class="tab-button active text-sm sm:text-base whitespace-nowrap py-4 px-1 font-medium" data-tab="geral">Visão Geral</button>
+                            <button class="tab-button text-sm sm:text-base whitespace-nowrap py-4 px-1 font-medium text-gray-500 hover:text-gray-700" data-tab="marketing">Marketing</button>
+                            <button class="tab-button text-sm sm:text-base whitespace-nowrap py-4 px-1 font-medium text-gray-500 hover:text-gray-700" data-tab="vendas">Vendas e Retenção</button>
+                        </nav>
+                    </div>
+
+                    <!-- Tab Content -->
+                    <div id="tab-content">
+                        <!-- Visão Geral Tab -->
+                        <div id="geral" class="tab-pane active">
+                            <p class="text-gray-600 text-sm mb-6">A saúde do seu negócio em um piscar de olhos, com os indicadores mais importantes.</p>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                                <div class="bg-blue-50 p-4 rounded-lg"><p class="text-xs sm:text-sm text-blue-800">Novos Alunos (Mês)</p><p class="text-2xl font-bold text-blue-900">12</p></div>
+                                <div class="bg-green-50 p-4 rounded-lg"><p class="text-xs sm:text-sm text-green-800">Receita Mensal</p><p class="text-2xl font-bold text-green-900">R$ 15k</p></div>
+                                <div class="bg-yellow-50 p-4 rounded-lg"><p class="text-xs sm:text-sm text-yellow-800">Taxa de Retenção</p><p class="text-2xl font-bold text-yellow-900">97%</p></div>
+                                <div class="bg-red-50 p-4 rounded-lg"><p class="text-xs sm:text-sm text-red-800">CAC</p><p class="text-2xl font-bold text-red-900">R$ 125</p></div>
+                            </div>
+                            <div class="grid md:grid-cols-2 gap-8">
+                                <div class="bg-gray-50 p-4 rounded-lg"><h4 class="font-bold text-sm text-gray-700 mb-2">Evolução de Alunos e Receita</h4><div class="chart-container"><canvas id="geralChart1"></canvas></div></div>
+                                <div class="bg-gray-50 p-4 rounded-lg"><h4 class="font-bold text-sm text-gray-700 mb-2">Origem dos Novos Alunos</h4><div class="chart-container"><canvas id="geralChart2"></canvas></div></div>
+                            </div>
+                        </div>
+                        <!-- Marketing Tab -->
+                        <div id="marketing" class="tab-pane hidden">
+                            <p class="text-gray-600 text-sm mb-6">Entenda o retorno de cada real investido em suas campanhas.</p>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                                <div class="bg-blue-50 p-4 rounded-lg"><p class="text-xs sm:text-sm text-blue-800">Investimento</p><p class="text-2xl font-bold text-blue-900">R$ 1.5k</p></div>
+                                <div class="bg-green-50 p-4 rounded-lg"><p class="text-xs sm:text-sm text-green-800">Leads Gerados</p><p class="text-2xl font-bold text-green-900">102</p></div>
+                                <div class="bg-yellow-50 p-4 rounded-lg"><p class="text-xs sm:text-sm text-yellow-800">Custo por Lead</p><p class="text-2xl font-bold text-yellow-900">R$ 14,70</p></div>
+                                <div class="bg-red-50 p-4 rounded-lg"><p class="text-xs sm:text-sm text-red-800">Conversão</p><p class="text-2xl font-bold text-red-900">11.7%</p></div>
+                            </div>
+                            <div class="grid md:grid-cols-2 gap-8">
+                                <div class="bg-gray-50 p-4 rounded-lg"><h4 class="font-bold text-sm text-gray-700 mb-2">Investimento vs. Leads Gerados</h4><div class="chart-container"><canvas id="marketingChart1"></canvas></div></div>
+                                <div class="bg-gray-50 p-4 rounded-lg"><h4 class="font-bold text-sm text-gray-700 mb-2">Custo por Aquisição por Canal</h4><div class="chart-container"><canvas id="marketingChart2"></canvas></div></div>
+                            </div>
+                        </div>
+                        <!-- Vendas & Retenção Tab -->
+                        <div id="vendas" class="tab-pane hidden">
+                            <p class="text-gray-600 text-sm mb-6">Acompanhe a entrada de novos alunos e, mais importante, quem continua com você.</p>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                                <div class="bg-blue-50 p-4 rounded-lg"><p class="text-xs sm:text-sm text-blue-800">Alunos Ativos</p><p class="text-2xl font-bold text-blue-900">153</p></div>
+                                <div class="bg-green-50 p-4 rounded-lg"><p class="text-xs sm:text-sm text-green-800">Novas Matrículas</p><p class="text-2xl font-bold text-green-900">12</p></div>
+                                <div class="bg-yellow-50 p-4 rounded-lg"><p class="text-xs sm:text-sm text-yellow-800">Cancelamentos</p><p class="text-2xl font-bold text-yellow-900">4</p></div>
+                                <div class="bg-red-50 p-4 rounded-lg"><p class="text-xs sm:text-sm text-red-800">Churn Rate</p><p class="text-2xl font-bold text-red-900">2.6%</p></div>
+                            </div>
+                            <div class="grid md:grid-cols-2 gap-8">
+                                <div class="bg-gray-50 p-4 rounded-lg"><h4 class="font-bold text-sm text-gray-700 mb-2">Matrículas vs. Cancelamentos</h4><div class="chart-container"><canvas id="vendasChart1"></canvas></div></div>
+                                <div class="bg-gray-50 p-4 rounded-lg"><h4 class="font-bold text-sm text-gray-700 mb-2">Motivos de Cancelamento</h4><div class="chart-container"><canvas id="vendasChart2"></canvas></div></div>
+                            </div>
+                        </div>
+                    </div>
                  </div>
             </div>
         </section>
@@ -187,5 +239,142 @@
         </div>
     </footer>
 
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const tabs = document.querySelectorAll('.tab-button');
+            const tabPanes = document.querySelectorAll('.tab-pane');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const target = tab.getAttribute('data-tab');
+                    
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    tabPanes.forEach(pane => {
+                        if (pane.id === target) {
+                            pane.classList.remove('hidden');
+                        } else {
+                            pane.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            // --- Chart Data and Configuration ---
+            const chartDefaultOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { ticks: { font: { size: 10 } } },
+                    x: { ticks: { font: { size: 10 } } }
+                }
+            };
+
+            // Geral Chart 1: Evolução de Alunos e Receita
+            new Chart(document.getElementById('geralChart1').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+                    datasets: [{
+                        label: 'Receita (R$)',
+                        data: [12000, 12500, 13500, 14000, 14200, 15000],
+                        borderColor: '#005A9C',
+                        backgroundColor: 'rgba(0, 90, 156, 0.1)',
+                        fill: true,
+                        yAxisID: 'y',
+                    }, {
+                        label: 'Novos Alunos',
+                        data: [8, 10, 15, 12, 11, 12],
+                        borderColor: '#88C1E3',
+                        yAxisID: 'y1',
+                        type: 'bar'
+                    }]
+                },
+                options: { ...chartDefaultOptions, scales: { y: { position: 'left', title: {display:true, text:'Receita'} }, y1: { position: 'right', grid: {drawOnChartArea: false}, title: {display:true, text:'Alunos'} } } }
+            });
+
+            // Geral Chart 2: Origem dos Novos Alunos
+            new Chart(document.getElementById('geralChart2').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Instagram', 'Indicação', 'Website'],
+                    datasets: [{
+                        data: [60, 30, 10],
+                        backgroundColor: ['#005A9C', '#4392C7', '#88C1E3']
+                    }]
+                },
+                options: { ...chartDefaultOptions, plugins: { legend: { position: 'bottom', labels: {font: { size: 10}} } } }
+            });
+
+            // Marketing Chart 1: Investimento vs Leads
+            new Chart(document.getElementById('marketingChart1').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+                    datasets: [{
+                        label: 'Investimento (R$)',
+                        data: [1000, 1100, 1400, 1200, 1300, 1500],
+                        backgroundColor: '#88C1E3',
+                        yAxisID: 'y'
+                    }, {
+                        label: 'Leads Gerados',
+                        data: [70, 80, 110, 95, 100, 102],
+                        borderColor: '#005A9C',
+                        type: 'line',
+                        yAxisID: 'y1'
+                    }]
+                },
+                options: { ...chartDefaultOptions, scales: { y: { position: 'left', title: {display:true, text:'Valor R$'} }, y1: { position: 'right', grid: {drawOnChartArea: false}, title: {display:true, text:'Leads'} } } }
+            });
+
+            // Marketing Chart 2: Custo por Aquisição por Canal
+            new Chart(document.getElementById('marketingChart2').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Instagram Ads', 'Google Ads', 'Parcerias'],
+                    datasets: [{
+                        label: 'CAC (R$)',
+                        data: [125, 150, 90],
+                        backgroundColor: ['#005A9C', '#4392C7', '#88C1E3']
+                    }]
+                },
+                options: { ...chartDefaultOptions }
+            });
+
+            // Vendas Chart 1: Matrículas vs Cancelamentos
+            new Chart(document.getElementById('vendasChart1').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+                    datasets: [{
+                        label: 'Novas Matrículas',
+                        data: [8, 10, 15, 12, 11, 12],
+                        backgroundColor: '#4392C7',
+                    }, {
+                        label: 'Cancelamentos',
+                        data: [2, 3, 2, 4, 3, 4],
+                        backgroundColor: '#FFA07A',
+                    }]
+                },
+                options: { ...chartDefaultOptions, plugins: { legend: { display: true, position: 'bottom', labels: {font: { size: 10}} } }, scales: {x: {stacked: true}, y: {stacked: true}} }
+            });
+
+            // Vendas Chart 2: Motivos de Cancelamento
+            new Chart(document.getElementById('vendasChart2').getContext('2d'), {
+                type: 'pie',
+                data: {
+                    labels: ['Falta de Tempo', 'Financeiro', 'Mudança de Endereço', 'Outros'],
+                    datasets: [{
+                        data: [45, 25, 20, 10],
+                        backgroundColor: ['#005A9C', '#4392C7', '#88C1E3', '#FFA07A']
+                    }]
+                },
+                options: { ...chartDefaultOptions, plugins: { legend: { position: 'bottom', labels: {font: { size: 10}} } } }
+            });
+        });
+    </script>
 </body>
 </html>
+
